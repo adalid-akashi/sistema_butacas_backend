@@ -1,0 +1,140 @@
+
+from django.db import models
+from django.db.models.functions import Now
+
+
+class Persona(models.Model):
+    id_persona = models.AutoField(primary_key=True)
+
+    nro_documento = models.CharField(max_length=20, null=True, blank=True)
+    nombres = models.CharField(max_length=255, null=True, blank=True)
+    apellido_paterno = models.CharField(max_length=255, null=True, blank=True)
+    apellido_materno = models.CharField(max_length=255, null=True, blank=True)
+    fecha_nacimiento = models.DateField(null=True, blank=True)
+    celular = models.CharField(max_length=20, null=True, blank=True)
+    correo = models.EmailField(max_length=254, null=True, blank=True)
+    estado = models.CharField(max_length=30, null=True, blank=True)
+
+    class Meta:
+        db_table = '"academico"."psg_persona"'
+
+    def __str__(self):
+        return f"{self.nombres or ''} {self.apellido_paterno or ''}".strip()
+
+
+class GradoAcademico(models.Model):
+    id_grado_academico = models.AutoField(primary_key=True)
+
+    nombre_grado = models.CharField(max_length=255, null=True, blank=True)
+    jerarquia = models.IntegerField(null=True, blank=True)
+    estado = models.CharField(max_length=30, null=True, blank=True)
+
+    class Meta:
+        db_table = '"academico"."psg_grado_academico"'
+
+    def __str__(self):
+        return self.nombre_grado or ""
+
+
+class Programa(models.Model):
+    id_programa = models.AutoField(primary_key=True)
+
+    nombre = models.CharField(max_length=255, null=True, blank=True)
+    descripcion = models.TextField(null=True, blank=True)
+    estado = models.CharField(max_length=30, null=True, blank=True)
+
+    class Meta:
+        db_table = '"academico"."psg_programa"'
+
+    def __str__(self):
+        return self.nombre or ""
+
+
+class PlanificacionPrograma(models.Model):
+    id_planificacion_programa = models.AutoField(primary_key=True)
+
+    programa = models.ForeignKey(
+        Programa,
+        on_delete=models.DO_NOTHING,
+        db_column="id_programa",
+        related_name="planificaciones",
+        db_index=False,
+    )
+
+    gestion = models.IntegerField(null=True, blank=True)
+    fecha_inicio = models.DateField(null=True, blank=True)
+    fecha_fin = models.DateField(null=True, blank=True)
+    estado = models.CharField(max_length=30, null=True, blank=True)
+
+    class Meta:
+        db_table = '"academico"."psg_planificacion_programa"'
+
+    def __str__(self):
+        return f"{self.programa} - {self.gestion or ''}"
+
+
+class TituloIntermedio(models.Model):
+    id_titulo_intermedio = models.AutoField(primary_key=True)
+
+    nombre_titulo = models.CharField(max_length=255, null=True, blank=True)
+    descripcion = models.TextField(null=True, blank=True)
+    estado = models.CharField(max_length=30, null=True, blank=True)
+
+    class Meta:
+        db_table = '"academico"."psg_titulo_intermedio"'
+
+    def __str__(self):
+        return self.nombre_titulo or ""
+
+
+class Titulado(models.Model):
+    id_titulado = models.AutoField(primary_key=True)
+
+    persona = models.ForeignKey(
+        Persona,
+        on_delete=models.DO_NOTHING,
+        db_column="id_persona",
+        related_name="titulados",
+        db_index=False,
+    )
+
+    grado_academico = models.ForeignKey(
+        GradoAcademico,
+        on_delete=models.DO_NOTHING,
+        db_column="id_grado_academico",
+        related_name="titulados",
+        db_index=False,
+    )
+
+    planificacion_programa = models.ForeignKey(
+        PlanificacionPrograma,
+        on_delete=models.DO_NOTHING,
+        db_column="id_planificacion_programa",
+        related_name="titulados",
+        db_index=False,
+    )
+
+    titulo_intermedio = models.ForeignKey(
+        TituloIntermedio,
+        on_delete=models.DO_NOTHING,
+        db_column="id_titulo_intermedio",
+        related_name="titulados",
+        null=True,
+        blank=True,
+        db_index=False,
+    )
+
+    nro_titulo = models.CharField(max_length=255, null=True, blank=True)
+    fecha_emision = models.DateField(null=True, blank=True)
+    fecha_creacion = models.DateTimeField(
+        db_default=Now(),
+        null=True,
+        blank=True,
+    )
+    id_usuario_registro = models.IntegerField()
+
+    class Meta:
+        db_table = '"academico"."psg_titulado"'
+
+    def __str__(self):
+        return f"Titulado {self.id_titulado}"
