@@ -1,0 +1,172 @@
+
+from rest_framework import serializers
+
+from .models import (
+    Persona,
+    GradoAcademico,
+    Programa,
+    PlanificacionPrograma,
+    TituloIntermedio,
+    Titulado,
+)
+
+
+# ==========================================================
+# PERSONA
+# ==========================================================
+
+class PersonaSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Persona
+        fields = [
+            "id_persona",
+            "nro_documento",
+            "nombres",
+            "apellido_paterno",
+            "apellido_materno",
+            "fecha_nacimiento",
+            "celular",
+            "correo",
+            "estado",
+        ]
+
+
+# ==========================================================
+# GRADO ACADEMICO
+# ==========================================================
+
+class GradoAcademicoSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = GradoAcademico
+        fields = [
+            "id_grado_academico",
+            "nombre_grado",
+            "jerarquia",
+            "estado",
+        ]
+
+
+# ==========================================================
+# PROGRAMA
+# ==========================================================
+
+class ProgramaSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Programa
+        fields = [
+            "id_programa",
+            "nombre",
+            "descripcion",
+            "estado",
+        ]
+
+
+# ==========================================================
+# PLANIFICACION PROGRAMA
+# ==========================================================
+
+class PlanificacionProgramaSerializer(serializers.ModelSerializer):
+
+    programa = ProgramaSerializer(read_only=True)
+
+    id_programa = serializers.PrimaryKeyRelatedField(
+        queryset=Programa.objects.all(),
+        source="programa",
+        write_only=True,
+    )
+
+    class Meta:
+        model = PlanificacionPrograma
+        fields = [
+            "id_planificacion_programa",
+            "programa",
+            "id_programa",
+            "gestion",
+            "fecha_inicio",
+            "fecha_fin",
+            "estado",
+        ]
+
+
+# ==========================================================
+# TITULO INTERMEDIO
+# ==========================================================
+
+class TituloIntermedioSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = TituloIntermedio
+        fields = [
+            "id_titulo_intermedio",
+            "nombre_titulo",
+            "descripcion",
+            "estado",
+        ]
+
+
+# ==========================================================
+# TITULADO
+# ==========================================================
+
+class TituladoSerializer(serializers.ModelSerializer):
+
+    persona = PersonaSerializer(read_only=True)
+
+    id_persona = serializers.PrimaryKeyRelatedField(
+        queryset=Persona.objects.all(),
+        source="persona",
+        write_only=True,
+    )
+
+    grado_academico = GradoAcademicoSerializer(read_only=True)
+
+    id_grado_academico = serializers.PrimaryKeyRelatedField(
+        queryset=GradoAcademico.objects.all(),
+        source="grado_academico",
+        write_only=True,
+    )
+
+    planificacion_programa = PlanificacionProgramaSerializer(
+        read_only=True
+    )
+
+    id_planificacion_programa = serializers.PrimaryKeyRelatedField(
+        queryset=PlanificacionPrograma.objects.all(),
+        source="planificacion_programa",
+        write_only=True,
+    )
+
+    titulo_intermedio = TituloIntermedioSerializer(read_only=True)
+
+    id_titulo_intermedio = serializers.PrimaryKeyRelatedField(
+        queryset=TituloIntermedio.objects.all(),
+        source="titulo_intermedio",
+        write_only=True,
+        required=False,
+        allow_null=True,
+    )
+
+    class Meta:
+        model = Titulado
+        fields = [
+            "id_titulado",
+            "persona",
+            "id_persona",
+            "grado_academico",
+            "id_grado_academico",
+            "planificacion_programa",
+            "id_planificacion_programa",
+            "titulo_intermedio",
+            "id_titulo_intermedio",
+            "nro_titulo",
+            "fecha_emision",
+            "fecha_creacion",
+            "id_usuario_registro",
+        ]
+        read_only_fields = [
+            "id_titulado",
+            "fecha_creacion",
+        ]
